@@ -13,6 +13,7 @@ on:
       - 'ecosystem.config.cjs'
       - 'run-quality-checks.mjs'
       - '.env.production'
+      - '.env.config'
       - '.forgejo/workflows/ci.yml'
   workflow_dispatch:
 
@@ -184,26 +185,19 @@ jobs:
           fi
 
       - name: Prepare deployment
-        env:
-          DOTENV_PRIVATE_KEY_PRODUCTION: ${{ secrets.DOTENV_PRIVATE_KEY_PRODUCTION }}
         run: |
-          if [ -z "$DOTENV_PRIVATE_KEY_PRODUCTION" ]; then
-            echo "ERROR: DOTENV_PRIVATE_KEY_PRODUCTION secret is missing or empty."
-            exit 1
-          fi
-          if [ ! -f .env.production ]; then
-            echo "ERROR: .env.production is missing. Encrypt it with dotenvx and commit it."
-            exit 1
-          fi
+          for f in .env.production .env.config; do
+            if [ ! -f "$f" ]; then
+              echo "ERROR: $f is missing."
+              exit 1
+            fi
+          done
           mkdir -p /tmp/deploy
           cp -r src/ /tmp/deploy/
           cp package.json /tmp/deploy/
           cp -r node_modules/ /tmp/deploy/
           cp ecosystem.config.cjs /tmp/deploy/
-          cp .env.production /tmp/deploy/
-          printf 'DOTENV_PRIVATE_KEY_PRODUCTION=%s\n' "$DOTENV_PRIVATE_KEY_PRODUCTION" > /tmp/deploy/.env.keys
-          chmod 640 /tmp/deploy/.env.keys
-          test -s /tmp/deploy/.env.keys || { echo "ERROR: Failed to create .env.keys in deployment bundle."; exit 1; }
+          cp .env.production .env.config /tmp/deploy/
 
       - name: Deploy to server
         env:
@@ -223,13 +217,6 @@ jobs:
             /tmp/deploy/ \
             "$SERVER_USER@${DEPLOY_HOST:-$SERVER_HOST}:$SERVER_PATH/"
 
-          rsync -av --no-times \
-            --chmod=F640 \
-            --omit-dir-times \
-            -e "ssh -p $SERVER_SSH_PORT -i ~/.ssh/deploy_key -o StrictHostKeyChecking=yes -o UserKnownHostsFile=~/.ssh/known_hosts" \
-            /tmp/deploy/.env.keys \
-            "$SERVER_USER@${DEPLOY_HOST:-$SERVER_HOST}:$SERVER_PATH/.env.keys"
-
       - name: Restrict secret files
         env:
           SERVER_SSH_PORT: ${{ secrets.SERVER_SSH_PORT }}
@@ -237,12 +224,13 @@ jobs:
           SERVER_HOST: ${{ secrets.SERVER_HOST }}
           SERVER_PATH: ${{ secrets.SERVER_PATH }}
         run: |
-          # Owner deploy (rw), pm2-user read via ACL, nobody else (group web/caddy excluded).
+          # The production key lives only on the server (/etc/pm2-user/secrets/wor-reminder.keys, root:pm2-user 0440);
+          # .env.keys is a symlink to it. Encrypted env: owner deploy (rw), pm2-user read via ACL, nobody else.
           ssh -p "$SERVER_SSH_PORT" -i ~/.ssh/deploy_key \
             -o StrictHostKeyChecking=yes \
             -o UserKnownHostsFile=~/.ssh/known_hosts \
             "$SERVER_USER@${DEPLOY_HOST:-$SERVER_HOST}" \
-            "set -e; cd '$SERVER_PATH'; for f in .env.keys .env.production .env .env.local; do if [ -f \"\$f\" ] && [ ! -L \"\$f\" ]; then setfacl -b \"\$f\"; chmod 600 \"\$f\"; setfacl -m u:pm2-user:r \"\$f\"; fi; done"
+            "set -e; cd '$SERVER_PATH'; ln -sfn /etc/pm2-user/secrets/wor-reminder.keys .env.keys; for f in .env.production .env .env.local; do if [ -f \"\$f\" ] && [ ! -L \"\$f\" ]; then setfacl -b \"\$f\"; chmod 600 \"\$f\"; setfacl -m u:pm2-user:r \"\$f\"; fi; done"
 
       - name: Restart PM2
         env:

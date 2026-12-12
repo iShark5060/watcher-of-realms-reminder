@@ -9,9 +9,11 @@ if (preflight.status !== 0) {
 }
 
 const steps = [
+  { name: 'Env files', command: 'pnpm run check:env', detectWarnings: false },
   { name: 'Formatting', command: 'pnpm run check-format' },
   { name: 'Lint', command: 'pnpm run lint' },
   { name: 'Scrape check', command: 'pnpm run check:scrape', detectWarnings: false },
+  { name: 'Tests', command: 'pnpm run test', detectWarnings: false },
 ];
 
 const results = [];
