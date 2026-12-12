@@ -1,9 +1,6 @@
 # WoR Code Reminder
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg?style=flat-square)](LICENSE)
-[![CI](https://img.shields.io/github/actions/workflow/status/iShark5060/watcher-of-realms-reminder/ci.yml?style=flat-square&label=CI)](https://github.com/iShark5060/watcher-of-realms-reminder/actions/workflows/ci.yml)
-[![PR](https://img.shields.io/github/actions/workflow/status/iShark5060/watcher-of-realms-reminder/pr.yml?style=flat-square&label=PR)](https://github.com/iShark5060/watcher-of-realms-reminder/actions/workflows/pr.yml)
-![Node](https://img.shields.io/badge/Node-%3E%3D26-339933?logo=node.js&logoColor=white&style=flat-square)
 [![Cursor](https://img.shields.io/badge/Cursor-IDE-141414?logo=cursor&logoColor=white&style=flat-square)](https://cursor.com)
 
 A small Discord bot that watches [Prospector promo codes](https://prospector.gg/promo-codes/) so I do not miss a Watcher of Realms drop. Every few minutes it scrapes the public list, posts one message per active code, and then gets out of the way.
@@ -18,6 +15,10 @@ Invite needs View Channel, Send Messages, Embed Links, Read Message History. Pri
 - Posts a new embed for each **active** code that is not already posted and not already redeemed.
 - If a code drops off the active list, its Discord message is removed, but it is not marked redeemed, so an unused code can come back later.
 - A reaction from you marks the code redeemed forever (case-insensitive) and deletes the message.
+
+## Configuration
+
+Non-secret settings live in the plaintext `.env.config`. The Discord token and the Sentinel ingest token live in the dotenvx-encrypted `.env.production`, and `.env.production.template` lists their names. The production key stays on the server only. See [AGENTS.md](AGENTS.md) for the env layout and deployment.
 
 ## License
 

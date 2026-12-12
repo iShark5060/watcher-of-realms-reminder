@@ -3,23 +3,24 @@
   "version": "1.0.0",
   "description": "Discord bot that posts Watcher of Realms promo codes and dismisses them on reaction.",
   "keywords": [],
-  "homepage": "https://github.com/iShark5060/watcher-of-realms-reminder#readme",
+  "homepage": "https://git.darkavianlabs.com/shark5060/watcher-of-realms-reminder",
   "bugs": {
-    "url": "https://github.com/iShark5060/watcher-of-realms-reminder/issues"
+    "url": "https://git.darkavianlabs.com/shark5060/watcher-of-realms-reminder/issues"
   },
   "license": "MIT",
   "author": "Shark5060",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/iShark5060/watcher-of-realms-reminder.git"
+    "url": "git+https://git.darkavianlabs.com/shark5060/watcher-of-realms-reminder.git"
   },
   "type": "module",
   "main": "src/index.js",
   "scripts": {
     "start": "node src/index.js",
-    "dev": "node --watch src/index.js",
     "scrape": "node src/scrape.js",
     "check:scrape": "node src/scrape.check.js",
+    "test": "node --test \"tests/**/*.test.js\"",
+    "check:env": "node scripts/ci/check-env-files.mjs",
     "lint": "oxlint --node-plugin --promise-plugin --import-plugin .",
     "format": "oxfmt --write .",
     "check-format": "oxfmt --check .",
