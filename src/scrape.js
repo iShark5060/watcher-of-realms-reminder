@@ -31,11 +31,13 @@ export async function scrapePromoCodes(url) {
   const seen = new Set();
   let pageUrl = url;
   let listedCount = null;
+  let parsedCount = 0;
 
   for (let page = 1; page <= MAX_PAGES && pageUrl; page += 1) {
     const html = await fetchPromoPage(pageUrl);
     const parsed = parsePromoPage(html);
     if (listedCount == null) listedCount = parsed.listedCount;
+    parsedCount += parsed.codes.length;
 
     for (const promo of parsed.codes) {
       const key = promo.code.toLowerCase();
@@ -52,9 +54,9 @@ export async function scrapePromoCodes(url) {
     pageUrl = parsed.nextPage;
   }
 
-  if (listedCount != null && listedCount !== codes.length) {
+  if (listedCount != null && listedCount !== parsedCount) {
     log.warn(
-      `Parsed ${codes.length} active code(s) but the page listed ${listedCount}. Pagination or markup may have changed.`,
+      `Parsed ${parsedCount} active code(s) but the page listed ${listedCount}. Pagination or markup may have changed.`,
     );
   }
 
